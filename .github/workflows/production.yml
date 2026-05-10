@@ -1,4 +1,4 @@
-name: Deploy to GitHub - Prod Stage
+name: Build and Release
 
 permissions:
   contents: write
@@ -7,14 +7,11 @@ on:
   push:
     branches:
       - production
+  pull_request:
 
 jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [macos-latest]
+  quality:
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout git repo
@@ -23,22 +20,28 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Build and lint
+        run: npm run check
 
-      - name: Package
-        run: npm run package
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
+      - name: Validate VSIX package
+        run: npm run package -- --no-dependencies
 
       - name: Get version from package.json
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production'
         id: package
-        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-  
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+
       - name: Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/production'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: vscode-json-v${{ steps.package.outputs.version }}
