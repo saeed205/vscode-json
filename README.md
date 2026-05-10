@@ -1,94 +1,45 @@
-# Json for Visual Studio Code
-[![VisualStudioMarketplace](https://img.shields.io/badge/VisualStudioMarketplace-v2.0.2-orange.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
-[![Downloads](https://img.shields.io/badge/Downloads-305k%2B-brightgreen.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
-[![UpdateTime](https://img.shields.io/badge/UpdateTime-2020%2F11%2F08%2013%3A04%3A30-blue.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
+# JSON Tree Viewer for Visual Studio Code
 
-This extension adds json support for Visual Studio Code.
+A modern JSON and JSONC tree explorer for Visual Studio Code. It parses the active editor, renders a navigable tree in the activity bar, and lets you jump to or rename object properties without leaving the editor.
 
-# About
+## Features
 
-GitHub: https://github.com/ZainChen/vscode-json
+- Explore JSON and JSONC documents in a dedicated **JSON Tree** view.
+- Jump from any tree item to the matching range in the active editor.
+- Rename object property keys from the tree context menu with safe JSON escaping.
+- View object and array child counts directly in tree labels.
+- See node type, JSON path, and offset in tree item tooltips.
+- Optional debounced auto-refresh while editing.
 
-<p align="right">vscode-json <strong>v2.0.2</strong></p>
-<p align="center"><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/json-z.png" alt="omi" width="300"/></p>
-<h2 align="center">vscode-json</h2>
+## Commands
 
-# Function
-
-- Json analysis
-- Content count
-
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/json.gif" alt="Json"/></p>
-
-## Json tree
-
-Jump to any position.
-
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function1.png" alt="Json"/></p>
+| Command | Description |
+| --- | --- |
+| `JSON Tree: Refresh` | Re-parse the active JSON/JSONC editor and refresh the tree. |
+| `JSON Tree: Rename Property` | Rename a selected object property key. |
 
 ## Settings
 
-Set auto refresh.
+| Setting | Default | Description |
+| --- | --- | --- |
+| `jsonTree.autoRefresh` | `false` | Automatically refresh the JSON Tree view after document changes. |
 
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function2.png" alt="Json"/></p>
+> `JSON-zain.json.autorefresh` is deprecated and kept only as a compatibility fallback. Use `jsonTree.autoRefresh` instead.
 
-## Modify
+## Development
 
-Right click, modify name.
+```bash
+npm install
+npm run check
+```
 
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function3.png" alt="Json"/></p>
+Useful scripts:
 
-# Resources
-
-vscode-extension-samples: https://github.com/microsoft/vscode-extension-samples
-
-# Gratitude
-
-VS Code Team
-
-# Extension Developer
-
-<table>
-    <tbody>
-        <tr>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://github.com/ZainChen/vscode-json">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-        </tr>
-    </tbody>
-</table>
+- `npm run build` — compile TypeScript into `out/`.
+- `npm run lint` — run ESLint over TypeScript sources.
+- `npm run check` — run build and lint together.
+- `npm run package` — build a VSIX package with `vsce`.
 
 ## License
 
-Copyright (c) Microsoft Corporation and ZainChen. All rights reserved.
-
-Licensed under the [MIT](https://github.com/ZainChen/vscode-json/blob/master/LICENSE.md) License.
+Licensed under the [MIT](LICENSE.md) License.
