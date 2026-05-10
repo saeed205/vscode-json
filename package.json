@@ -1,7 +1,7 @@
 {
 	"name": "json",
-	"displayName": "json",
-	"description": "Json for Visual Studio Code",
+	"displayName": "JSON Tree Viewer",
+	"description": "Modern JSON and JSONC tree explorer for Visual Studio Code",
 	"version": "2.1.0",
 	"publisher": "ZainChen",
 	"author": "ZainChen <zainchenczy@gmail.com>",
@@ -17,87 +17,55 @@
 	"icon": "resources/json-128.png",
 	"main": "./out/extension.js",
 	"scripts": {
+		"vscode:prepublish": "npm run build",
 		"watch": "tsc -watch -p ./",
 		"build": "tsc -p ./",
+		"check": "npm run build && npm run lint",
 		"package": "vsce package",
 		"lint": "eslint \"src/**/*.ts\""
 	},
 	"dependencies": {
-		"jsonc-parser": "^0.4.2"
+		"jsonc-parser": "^3.3.1"
 	},
 	"devDependencies": {
-		"@types/node": "^16.18.34",
-		"@types/vscode": "^1.73.0",
-		"@typescript-eslint/eslint-plugin": "^6.7.0",
-		"@typescript-eslint/parser": "^6.7.0",
-		"@vscode/vsce": "^2.26.0",
-		"eslint": "^8.26.0",
-		"typescript": "^5.3.2"
+		"@eslint/js": "^10.0.1",
+		"@types/node": "^25.6.2",
+		"@types/vscode": "^1.118.0",
+		"@typescript-eslint/eslint-plugin": "^8.59.2",
+		"@typescript-eslint/parser": "^8.59.2",
+		"@vscode/vsce": "^3.9.1",
+		"eslint": "^10.3.0",
+		"typescript": "^6.0.3"
 	},
 	"categories": [
-		"Extension Packs",
+		"Visualization",
 		"Other"
 	],
 	"keywords": [
-		"zain",
-		"ZainChen",
-		"银",
-		"志银",
-		"陈志银",
-		"陈志振",
 		"json",
-		"html",
-		"css",
-		"javascript",
-		"nodejs",
-		"github",
-		"gitlab",
-		"git",
-		"c",
-		"C++",
-		"web",
-		"js",
-		"npm",
-		"python",
-		"java",
-		"Ruby",
-		"webpack",
-		"php",
-		"mysql",
-		"sql",
-		"apache",
-		"nginx",
-		"iis",
-		"wordpress",
-		"hexo",
-		"tencent",
-		"linux",
-		"window",
-		"mac",
-		"vs",
-		"google",
-		"markdown",
-		"xml",
-		"run",
-		"commands",
-		"view",
-		"diff",
+		"jsonc",
 		"tree",
-		"compare"
+		"viewer",
+		"explorer",
+		"outline",
+		"visualization",
+		"schema",
+		"developer-tools"
 	],
 	"engines": {
-		"vscode": "^1.74.0"
+		"vscode": "^1.118.0"
 	},
 	"activationEvents": [
 		"onLanguage:json",
-		"onLanguage:jsonc"
+		"onLanguage:jsonc",
+		"onView:jsonTree"
 	],
 	"contributes": {
 		"viewsContainers": {
 			"activitybar": [
 				{
 					"id": "json-views",
-					"title": "json",
+					"title": "JSON",
 					"icon": "./resources/json-500.png"
 				}
 			]
@@ -106,7 +74,8 @@
 			"json-views": [
 				{
 					"id": "jsonTree",
-					"name": "Please open the json file.(ZainChen)"
+					"name": "JSON Tree",
+					"when": "jsonTreeEnabled"
 				}
 			]
 		},
@@ -121,7 +90,8 @@
 			"view/item/context": [
 				{
 					"command": "jsonTree.renameNode",
-					"when": "view == jsonTree"
+					"when": "view == jsonTree && viewItem == jsonProperty",
+					"group": "inline"
 				},
 				{
 					"command": "jsonTree.refreshNode",
@@ -137,7 +107,8 @@
 				"icon": {
 					"light": "./resources/light/refresh.svg",
 					"dark": "./resources/dark/refresh.svg"
-				}
+				},
+				"category": "JSON Tree"
 			},
 			{
 				"command": "jsonTree.refreshNode",
@@ -145,11 +116,13 @@
 				"icon": {
 					"light": "./resources/light/refresh.svg",
 					"dark": "./resources/dark/refresh.svg"
-				}
+				},
+				"category": "JSON Tree"
 			},
 			{
 				"command": "jsonTree.renameNode",
-				"title": "Rename"
+				"title": "Rename Property",
+				"category": "JSON Tree"
 			}
 		],
 		"languages": [
@@ -166,17 +139,43 @@
 		"configuration": [
 			{
 				"type": "object",
-				"title": "JSON-zain",
+				"title": "JSON Tree",
 				"properties": {
-					"JSON-zain.author.ZainChen": {
-						"type": "string",
-						"default": "Welcome to vscode-json.",
-						"description": "Json for Visual Studio Code"
+					"jsonTree.autoRefresh": {
+						"type": "boolean",
+						"default": false,
+						"markdownDescription": "Automatically refresh the JSON Tree view after document changes. For large files this stays disabled unless `jsonTree.largeFileAutoRefresh` is enabled."
 					},
 					"JSON-zain.json.autorefresh": {
 						"type": "boolean",
 						"default": false,
-						"description": "Whether to update the menu in real time based on the contents of the json file!"
+						"deprecationMessage": "Use jsonTree.autoRefresh instead.",
+						"markdownDescription": "Deprecated. Use `jsonTree.autoRefresh` instead."
+					},
+					"jsonTree.maxChildrenPerPage": {
+						"type": "number",
+						"default": 500,
+						"minimum": 50,
+						"maximum": 5000,
+						"markdownDescription": "Maximum number of direct JSON children rendered at once. Larger containers are split into expandable ranges so huge files remain responsive."
+					},
+					"jsonTree.maxPageGroups": {
+						"type": "number",
+						"default": 200,
+						"minimum": 25,
+						"maximum": 1000,
+						"markdownDescription": "Maximum number of expandable range groups shown for one very large JSON container."
+					},
+					"jsonTree.largeFileThresholdMB": {
+						"type": "number",
+						"default": 5,
+						"minimum": 1,
+						"markdownDescription": "Document size in MB where JSON Tree switches to large-file messaging and avoids live refresh by default."
+					},
+					"jsonTree.largeFileAutoRefresh": {
+						"type": "boolean",
+						"default": false,
+						"markdownDescription": "Allow automatic refresh for documents larger than `jsonTree.largeFileThresholdMB`. Keep disabled for best performance."
 					}
 				}
 			}

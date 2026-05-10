@@ -1,94 +1,61 @@
-# Json for Visual Studio Code
-[![VisualStudioMarketplace](https://img.shields.io/badge/VisualStudioMarketplace-v2.0.2-orange.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
-[![Downloads](https://img.shields.io/badge/Downloads-305k%2B-brightgreen.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
-[![UpdateTime](https://img.shields.io/badge/UpdateTime-2020%2F11%2F08%2013%3A04%3A30-blue.svg)](https://marketplace.visualstudio.com/items?itemName=ZainChen.json)
+# JSON Tree Viewer for Visual Studio Code
 
-This extension adds json support for Visual Studio Code.
+A modern JSON and JSONC tree explorer for current Visual Studio Code releases. It parses the active editor, renders a navigable tree in the activity bar, and keeps very large JSON containers responsive by paging child nodes instead of trying to render thousands or millions of items at once.
 
-# About
+## Features
 
-GitHub: https://github.com/ZainChen/vscode-json
+- Explore JSON and JSONC documents in a dedicated **JSON Tree** view.
+- Jump from any tree item to the matching range in the active editor.
+- Rename object property keys from the tree context menu with safe JSON escaping.
+- Expand huge arrays/objects through range groups such as `0 … 499`, so large files remain usable.
+- View object and array child counts directly in tree labels.
+- See node type, JSON path, offset and byte size in tree item tooltips.
+- Optional debounced auto-refresh while editing, disabled for large files by default for stability.
 
-<p align="right">vscode-json <strong>v2.0.2</strong></p>
-<p align="center"><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/json-z.png" alt="omi" width="300"/></p>
-<h2 align="center">vscode-json</h2>
+## Large-file behavior
 
-# Function
+Large JSON files often crash tree views when every child is rendered at the same time. JSON Tree Viewer avoids that by:
 
-- Json analysis
-- Content count
+1. Rendering one root node plus large-file status information.
+2. Splitting very large containers into expandable ranges.
+3. Rendering only the selected range of children when you expand it.
+4. Skipping live refresh for files larger than `jsonTree.largeFileThresholdMB` unless explicitly enabled.
 
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/json.gif" alt="Json"/></p>
+This still lets you browse the complete document, but progressively and without flooding the VS Code UI.
 
-## Json tree
+## Commands
 
-Jump to any position.
-
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function1.png" alt="Json"/></p>
+| Command | Description |
+| --- | --- |
+| `JSON Tree: Refresh` | Re-parse the active JSON/JSONC editor and refresh the tree. |
+| `JSON Tree: Rename Property` | Rename a selected object property key. |
 
 ## Settings
 
-Set auto refresh.
+| Setting | Default | Description |
+| --- | --- | --- |
+| `jsonTree.autoRefresh` | `false` | Automatically refresh the tree after document changes. |
+| `jsonTree.largeFileThresholdMB` | `5` | File-size threshold for large-file mode and auto-refresh protection. |
+| `jsonTree.largeFileAutoRefresh` | `false` | Allow automatic refresh for files above the large-file threshold. |
+| `jsonTree.maxChildrenPerPage` | `500` | Maximum direct JSON children rendered at once before paging is used. |
+| `jsonTree.maxPageGroups` | `200` | Maximum range groups shown for one very large container. |
 
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function2.png" alt="Json"/></p>
+> `JSON-zain.json.autorefresh` is deprecated and kept only as a compatibility fallback. Use `jsonTree.autoRefresh` instead.
 
-## Modify
+## Development
 
-Right click, modify name.
+```bash
+npm install
+npm run check
+```
 
-<p><img src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/function3.png" alt="Json"/></p>
+Useful scripts:
 
-# Resources
-
-vscode-extension-samples: https://github.com/microsoft/vscode-extension-samples
-
-# Gratitude
-
-VS Code Team
-
-# Extension Developer
-
-<table>
-    <tbody>
-        <tr>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://github.com/ZainChen/vscode-json">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-            <td>
-                <a target="_blank" href="https://zainchen.github.io">
-                    <img width="60px" src="https://raw.githubusercontent.com/ZainChen/vscode-json/master/assets/zain.png">
-                </a>
-            </td>
-        </tr>
-    </tbody>
-</table>
+- `npm run build` — compile TypeScript into `out/`.
+- `npm run lint` — run ESLint over TypeScript sources.
+- `npm run check` — run build and lint together.
+- `npm run package` — build a VSIX package with `vsce`.
 
 ## License
 
-Copyright (c) Microsoft Corporation and ZainChen. All rights reserved.
-
-Licensed under the [MIT](https://github.com/ZainChen/vscode-json/blob/master/LICENSE.md) License.
+Licensed under the [MIT](LICENSE.md) License.
